@@ -143,6 +143,10 @@ h3{margin:22px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06e
 .toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{background:var(--a2);color:#1c1600;border:0;border-radius:9px;padding:4px 12px;font-weight:700}
 .sc{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.sc button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 0;font-size:14px;font-weight:600;color:var(--ink)}.sc button.on{background:var(--grad);color:#fff;border-color:transparent}
+.lnk{color:var(--a1);font-weight:600;cursor:pointer}
+.bar select{width:auto;flex:1;min-width:120px;border-radius:999px;padding:8px 12px;font-size:13px}
+mark{background:var(--a2);color:#1c1600;border-radius:4px;padding:0 2px}
+.jc p{cursor:pointer}
 .cardimg{width:100%;border-radius:14px;border:1px solid var(--line);margin-top:10px}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.kp{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.shelf{grid-template-columns:repeat(2,1fr)}h1{font-size:32px}}
 </style>
@@ -161,7 +165,7 @@ h3{margin:22px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06e
     <div class="bar" id="fs"></div><div class="bar" id="ff"></div>
     <div class="shelf" id="shelf"></div>
   </div>
-  <div id="jView" style="display:none"><div class="bar"><input class="search" id="jq" oninput="fq=this.value;render()"></div><div id="jlist"></div></div>
+  <div id="jView" style="display:none"><div class="hello"><h2 id="jh"></h2></div><div class="bar"><input class="search" id="jq" oninput="fq=this.value;render()"></div><div id="jfil"></div><div id="jlist"></div></div>
 </div>
 <nav class="bnav" id="nav"></nav><button class="fab" onclick="openAdd()" aria-label="add">+</button>
 <div class="toast" id="toast"></div>
@@ -178,7 +182,7 @@ let L=0;try{L=localStorage.getItem('lang')==='en'?1:0}catch(e){}
 const T={
 title:['ชั้นหนังสือ','Bookshelf'],sub:['หนังสือที่ซื้อ ประโยคที่ชอบ และสรุปรายบท ในที่เดียว','Books, quotes and chapter notes in one place'],
 addBook:['+ เพิ่มหนังสือ','+ Book'],addQuote:['+ บันทึก / Quote','+ Quote / Note'],exim:['ส่งออก / นำเข้า','Export / Import'],
-shelf:['ชั้นหนังสือ','Library'],journal:['สมุดบันทึก','Journal'],sBooks:['หนังสือทั้งหมด','Total books'],sFmt:['เล่มจริง / อีบุ๊ก','Print / E-book'],sDone:['อ่านจบแล้ว','Finished'],sQ:['ประโยคที่จด','Quotes saved'],
+shelf:['ชั้นหนังสือ','Library'],journal:['ประโยค','Quotes'],sBooks:['หนังสือทั้งหมด','Total books'],sFmt:['เล่มจริง / อีบุ๊ก','Print / E-book'],sDone:['อ่านจบแล้ว','Finished'],sQ:['ประโยคที่จด','Quotes saved'],
 search:['ค้นหาชื่อ ผู้เขียน หรือประโยคที่จด','Search title, author or quotes'],all:['ทั้งหมด','All'],reading:['กำลังอ่าน','Reading'],want:['อยากอ่าน','Want to read'],done:['อ่านจบแล้ว','Finished'],
 anyFmt:['ทุกรูปแบบ','All formats'],hard:['📖 เล่มจริง','📖 Print'],soft:['📱 อีบุ๊ก','📱 E-book'],both:['📖📱 ทั้งสองแบบ','📖📱 Both'],
 loading:['กำลังโหลด…','Loading…'],empty:['ยังไม่มีหนังสือ กด “+ เพิ่มหนังสือ” เพื่อเริ่มต้น','No books yet. Tap “+ Book” to start.'],emptyJ:['ยังไม่มีบันทึก','Nothing here yet.'],
@@ -199,7 +203,7 @@ mkImg:['🖼 ทำรูป','🖼 Image'],cardH:['รูปประโยค'
 exH:['ส่งออก / นำเข้าข้อมูล','Export / Import'],exSub:['ข้อมูลเป็นของคุณ ดาวน์โหลดไปเก็บหรือใช้ต่อได้ตลอด','Your data is yours. Download it anytime.'],exOut:['ส่งออก','Export'],exIn:['นำเข้า','Import'],
 e1:['💾 สำรองทั้งหมด (.json)','💾 Full backup (.json)'],e1d:['กู้คืนหรือย้ายข้อมูล','Restore or move your data'],e2:['✨ ประโยคและโน้ตทั้งหมด (.csv)','✨ All quotes & notes (.csv)'],e2d:['เปิดใน Excel / Sheets / AppSheet','Opens in Excel / Sheets / AppSheet'],e3:['📚 รายการหนังสือ (.csv)','📚 Book list (.csv)'],e3d:['รูปแบบ ราคา คะแนน เวลาอ่าน','Format, price, rating, reading time'],e4:['📝 สรุปตามเล่มและบท (.md)','📝 Notes by book & chapter (.md)'],e4d:['วางใน Notion / Obsidian','Paste into Notion / Obsidian'],
 imHint:['เลือกไฟล์ .json ที่ส่งออกจากหน้านี้ ข้อมูลเดิมไม่ถูกลบ','Choose a .json backup exported here. Existing data is kept.'],imOk:['นำเข้าแล้ว (เล่ม)','Imported (books)'],imBad:['ไฟล์ไม่ถูกต้อง','Invalid file.'],exOkMsg:['ส่งออกแล้ว: ','Exported: '],exFail:['ส่งออกไม่สำเร็จ','Export failed.'],declined:['ยกเลิกการบันทึก','Cancelled.'],
-cBook:['หนังสือ','Book'],cAuth:['ผู้เขียน','Author'],cType:['ประเภท','Type'],cQ:['ประโยค','Quote'],cN:['โน้ตบท','Chapter note'],cLv:['ระดับ','Level'],cText:['ข้อความ','Text'],cDone:['อ่านจบ','Done'],
+cBook:['หนังสือ','Book'],cAuth:['ผู้เขียน','Author'],cType:['ประเภท','Type'],cQ:['ประโยค','Quote'],cN:['สรุปบท','Chapter summary'],cLv:['ระดับ','Level'],cText:['ข้อความ','Text'],cDone:['อ่านจบ','Done'],
 fPg:['อ่านถึงหน้า','Current page'],fTp:['จำนวนหน้าทั้งเล่ม','Total pages'],pages:['หน้า','pages'],left:['หน้าที่เหลือ','left'],noTp:['ใส่ “จำนวนหน้าทั้งเล่ม” ในแท็บข้อมูลหนังสือ เพื่อดู % ความคืบหน้า','Add “Total pages” in Details to see your progress %.'],hintStar:['ใส่ *ดอกจัน* ครอบคำที่อยากเน้นในรูป (ไม่ใส่ ระบบเน้นท้ายประโยคให้)','Wrap *words* in asterisks to highlight them on the image (otherwise the last words are highlighted).'],
 nHome:['หน้าหลัก','Home'],nStats:['สถิติ','Stats'],gMorn:['อรุณสวัสดิ์ ☀️','Good morning ☀️'],gAfter:['สวัสดีตอนบ่าย 📖','Good afternoon 📖'],gEve:['สวัสดีตอนเย็น 🌆','Good evening 🌆'],gNight:['ดึกแล้ว อ่านอีกนิดไหม 🌙','Late night reading? 🌙'],
 motto:['วันนี้อ่านอีกสักไม่กี่หน้าก็พอ','Just a few pages today is enough.'],curRead:['กำลังอ่าน','Currently reading'],noReading:['ยังไม่มีเล่มที่กำลังอ่าน เลือกเล่มจากชั้นหนังสือได้เลย','Nothing in progress. Pick a book from your library.'],goLib:['ไปที่ชั้นหนังสือ','Open library'],cont:['อ่านต่อ','Continue'],
@@ -214,6 +218,8 @@ connOk:['เชื่อมต่อสำเร็จ','Connected'],connBad:['�
 trash:['ถังขยะ','Trash'],trashEmpty:['ถังขยะว่างเปล่า','Trash is empty'],restore:['กู้คืน','Restore'],forever:['ลบถาวร','Delete forever'],emptyTrash:['ล้างถังขยะ','Empty trash'],confirmAgain:['กดอีกครั้งเพื่อยืนยัน','Tap again to confirm'],undo:['เลิกทำ','Undo'],deleted:['ลบแล้ว','Deleted'],restored:['กู้คืนแล้ว','Restored'],
 trashNote:['รายการที่ลบจะอยู่ที่นี่ กู้คืนได้ทุกเมื่อ และยังเก็บอยู่ใน Google Sheet “ลบถาวร” แค่ซ่อนจากแอป ข้อมูลยังอยู่ในแท็บ docs ของชีต','Deleted items wait here and stay in your Google Sheet. “Delete forever” only hides them from the app; the data remains in the sheet’s docs tab.'],
 fScore:['ให้คะแนนหนังสือเล่มนี้ (เต็ม 10)','Rate this book (out of 10)'],fReview:['รีวิวสั้น ๆ (ภาพรวมของหนังสือ)','Short review (overall)'],reviewPh:['ภาพรวมของเล่มนี้ ชอบตรงไหน ได้อะไรกลับไป อยากแนะนำใคร','Overall thoughts: what you liked, what you took away, who to recommend it to'],scoreHint:['แตะตัวเลข 1–10 (แตะซ้ำเพื่อล้าง)','Tap 1–10 (tap again to clear)'],reviewH:['รีวิวของฉัน','My review'],editBtn:['แก้ไข','Edit'],rateCta:['ให้คะแนนและรีวิวเล่มนี้','Rate & review this book'],
+tQuotesH:['ประโยคและสรุปที่จดไว้','Saved quotes & summaries'],fTypeQ:['ประโยค','Quotes'],fTypeS:['สรุปบท','Summaries'],fBook:['ทุกเล่ม','All books'],fNoBook:['ไม่ผูกกับเล่ม','No book'],fLevel:['ทุกระดับ','Any level'],lv3:['★★★ เท่านั้น','★★★ only'],lv2:['★★ ขึ้นไป','★★ and up'],sortNew:['ล่าสุดก่อน','Newest first'],sortBook:['จัดกลุ่มตามเล่ม','Group by book'],found:['พบ','Found'],itemsU:['รายการ','items'],
+editQ:['แก้ไขประโยค','Edit quote'],editS:['แก้ไขสรุปบท','Edit summary'],moveBook:['หนังสือ (เปลี่ยนเล่มได้)','Book (you can move it)'],delIt:['ลบ','Delete'],cancel:['ยกเลิก','Cancel'],saved2:['บันทึกการแก้ไขแล้ว','Changes saved'],latestQ:['ประโยคล่าสุดที่จด','Latest quotes'],seeAll:['ดูทั้งหมด','See all'],findInBook:['ค้นหาประโยค/สรุปในเล่มนี้','Search quotes & summaries in this book'],nothing:['ไม่พบรายการที่ตรงกัน','No matches'],tapEdit:['แตะที่ข้อความเพื่อแก้ไข','Tap the text to edit'],
 st_chalk:['กระดานดำ','Chalk'],st_bold:['โดดเด่น','Bold'],st_grad:['ไล่สี','Gradient'],st_plain:['ขาวเรียบ','Plain'],
 alertCal:['เพิ่มลงปฏิทินแล้ว','Calendar file saved']};
 const t=k=>(T[k]||[k,k])[L];
@@ -360,25 +366,102 @@ function render(){
 }
 function items(){
   const r=[];
-  B().forEach(b=>{b.hl.forEach((h,i)=>r.push({k:'q',src:'b',bid:b.id,i,book:b,date:h.date||'',ch:h.ch,page:h.page,text:h.q,lv:h.lv}));b.notes.forEach(n=>r.push({k:'n',book:b,date:'',ch:n.ch==='โน้ต'?'':n.ch,text:n.n}))});
+  B().forEach(b=>{b.hl.forEach((h,i)=>r.push({k:'q',src:'b',bid:b.id,i,book:b,date:h.date||'',ch:h.ch,page:h.page,text:h.q,lv:h.lv}));b.notes.forEach((n,i)=>r.push({k:'n',src:'b',bid:b.id,i,book:b,date:'',ch:n.ch==='โน้ต'?'':n.ch,text:n.n}))});
   SQ().forEach(d=>r.push({k:'q',src:'s',id:d.id,book:B().find(b=>b.id===d.bk),date:d.date||'',ch:d.ch,page:d.page,text:d.q,lv:d.lv}));
   return r.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 let JI=[];
+let jf={type:'all',book:'',lv:0,sort:'new'};
+const pgNum=v=>{const m=String(v||'').match(/\d+(\.\d+)?/);return m?+m[0]:1e9};
 function renderJ(){
-  const k=fq.trim().toLowerCase();
-  JI=items().filter(x=>!k||(x.text+(x.book?x.book.title:'')).toLowerCase().includes(k));
-  $('#jlist').innerHTML=JI.length?JI.map((x,n)=>`<div class="jc"><p>${x.k==='n'?'📝 ':''}${rich(x.text)}</p><div class="mu">${x.book?esc(x.book.title):''}${x.ch?' · '+esc(x.ch):''}${x.page?' · '+t('pg')+' '+esc(x.page):''}${x.date?' · '+esc(x.date):''}${x.lv?' · '+'★'.repeat(x.lv):''}</div>
-    <div style="margin-top:8px;display:flex;gap:6px">${x.k==='q'?`<button class="btn ghost sm" onclick="mkCard(JI[${n}])">${t('mkImg')}</button>`:''}${x.k==='q'?`<button class="btn ghost sm" onclick="delJ(${n})">✕</button>`:''}</div></div>`).join(''):`<div class="empty">${t('emptyJ')}</div>`;
+  $('#jh').textContent=t('tQuotesH');
+  const k=fq.trim().toLowerCase(),bs=B();
+  let L2=items().filter(x=>(jf.type==='all'||x.k===jf.type)&&(!jf.book||(jf.book==='_none'?!x.book:(x.book&&x.book.id===jf.book)))&&(!jf.lv||(x.k==='q'&&(x.lv||2)>=jf.lv))&&(!k||(x.text+' '+(x.book?x.book.title:'')+' '+(x.ch||'')).toLowerCase().includes(k)));
+  if(jf.sort==='book')L2.sort((a,b)=>String(a.book?a.book.title:'\uffff').localeCompare(String(b.book?b.book.title:'\uffff'),'th')||(a.k===b.k?0:a.k==='n'?-1:1)||pgNum(a.page)-pgNum(b.page)||String(a.date).localeCompare(String(b.date)));
+  JI=L2;
+  const chip=(key,val,label)=>`<button class="chip ${jf[key]===val?'on':''}" onclick="jf.${key}=${typeof val==='number'?val:`'${val}'`};render()">${label}</button>`;
+  $('#jfil').innerHTML=`<div class="bar">${chip('type','all',t('all'))}${chip('type','q',t('fTypeQ'))}${chip('type','n',t('fTypeS'))}</div>
+  <div class="bar"><select onchange="jf.book=this.value;render()"><option value="">${t('fBook')}</option>${bs.map(b=>`<option value="${esc(b.id)}" ${jf.book===b.id?'selected':''}>${esc(b.title)}</option>`).join('')}<option value="_none" ${jf.book==='_none'?'selected':''}>${t('fNoBook')}</option></select>
+  <select onchange="jf.lv=+this.value;render()"><option value="0">${t('fLevel')}</option><option value="3" ${jf.lv===3?'selected':''}>${t('lv3')}</option><option value="2" ${jf.lv===2?'selected':''}>${t('lv2')}</option></select>
+  <select onchange="jf.sort=this.value;render()"><option value="new">${t('sortNew')}</option><option value="book" ${jf.sort==='book'?'selected':''}>${t('sortBook')}</option></select></div>
+  <div class="mu" style="margin:2px 4px 0">${t('found')} ${JI.length} ${t('itemsU')} · ${t('tapEdit')}</div>`;
+  let last=null;
+  $('#jlist').innerHTML=JI.length?JI.map((x,n)=>{
+    const ttl=x.book?x.book.title:t('fNoBook');
+    const head=jf.sort==='book'&&ttl!==last?`<h3 style="margin:22px 4px 0">${esc(ttl)} · ${JI.filter(y=>(y.book?y.book.title:t('fNoBook'))===ttl).length}</h3>`:'';last=ttl;
+    return head+`<div class="jc"><p onclick="jEdit(${n})">${x.k==='n'?'📝 ':''}${mk(x.text,k)}</p><div class="mu">${x.book?`<span class="lnk" onclick="openBook('${esc(x.book.id)}')">${esc(x.book.title)}</span>`:''}${x.ch?' · '+esc(x.ch):''}${x.page?' · '+t('pg')+' '+esc(x.page):''}${x.date?' · '+esc(x.date):''}${x.lv?' · '+'★'.repeat(x.lv):''}</div>
+    <div style="margin-top:8px;display:flex;gap:6px"><button class="btn ghost sm" onclick="jEdit(${n})">✎ ${t('editBtn')}</button>${x.k==='q'?`<button class="btn ghost sm" onclick="mkCard(JI[${n}])">${t('mkImg')}</button><button class="btn ghost sm" onclick="delJ(${n})">✕</button>`:''}</div></div>`}).join(''):`<div class="empty">${k||jf.type!=='all'||jf.book||jf.lv?t('nothing'):t('emptyJ')}</div>`;
 }
+const refOf=x=>x.src==='b'?{src:'b',bid:x.bid,i:x.i}:{src:'s',id:x.id};
+function editItem(x,back){x.k==='q'?editQuote(refOf(x),back):editNote({bid:x.bid,i:x.i},back)}
+function jEdit(n){editItem(JI[n],'journal')}
 async function delJ(n){const x=JI[n];if(x.src==='s')return del(x.id);const b=clone(x.book),it=b.hl.splice(x.i,1)[0];await save(b);toast(t('deleted'),async()=>{const c=clone(B().find(z=>z.id===b.id));c.hl.splice(x.i,0,it);await save(c)})}
+/* ---------- edit quote / summary ---------- */
+let eq=null,en=null;
+function editQuote(ref,back){
+  let h,bk='';
+  if(ref.src==='b'){const b=B().find(z=>z.id===ref.bid);if(!b||!b.hl[ref.i])return;h=b.hl[ref.i];bk=b.id}
+  else{const d=SQ().find(z=>z.id===ref.id);if(!d)return;h={date:d.date,ch:d.ch,page:d.page,q:d.q,lv:d.lv}}
+  eq={ref,back:back||'journal',bk,date:h.date||today(),ch:h.ch||'',page:h.page||'',text:h.q,lv:h.lv||2};
+  drawEQ();$('#ov').classList.add('show');
+}
+function drawEQ(){
+  const m=$('#modal');m.dataset.m='eq';
+  m.innerHTML=`<h2 style="margin:0">✎ ${t('editQ')}</h2>
+  <label>${t('moveBook')}</label><select onchange="eq.bk=this.value"><option value="">${t('noBook')}</option>${B().map(b=>`<option value="${esc(b.id)}" ${eq.bk===b.id?'selected':''}>${esc(b.title)}</option>`).join('')}</select>
+  <div class="g2"><div><label>${t('chapter')}</label><input value="${esc(eq.ch)}" oninput="eq.ch=this.value"></div><div><label>${t('page')}</label><input value="${esc(eq.page)}" oninput="eq.page=this.value"></div></div>
+  <label>${t('date')}</label><input type="date" value="${esc(eq.date)}" oninput="eq.date=this.value">
+  <label>${t('quote')}</label><textarea style="min-height:150px" oninput="eq.text=this.value">${esc(eq.text)}</textarea><div class="mu">${t('hintStar')}</div>
+  <label>${t('level')}</label>${lvBtns(eq,'eqLv')}
+  <div class="foot"><button class="btn ghost sm" onclick="eqDelete()">🗑 ${t('delIt')}</button><div style="display:flex;gap:8px"><button class="btn ghost" onclick="eqClose()">${t('cancel')}</button><button class="btn" onclick="eqSave()">${t('save')}</button></div></div>`;
+}
+const eqLv=n=>{eq.lv=n;drawEQ()};
+function eqClose(){const r=eq.ref;if(eq.back==='book'&&r.bid&&B().some(b=>b.id===r.bid))openBook(r.bid);else closeModal()}
+async function addQuoteTo(bid,o){
+  if(bid){const b=clone(B().find(z=>z.id===bid));b.hl.push(o);await save(b)}
+  else await save({id:'q'+Date.now(),kind:'q',bk:'',...o});
+}
+async function eqSave(){
+  const x=eq.text.trim();if(!x)return;
+  const o={date:eq.date,ch:eq.ch.trim(),page:eq.page.trim(),q:x,lv:eq.lv},r=eq.ref;
+  if(r.src==='b'){
+    const src=clone(B().find(z=>z.id===r.bid));
+    if(eq.bk===r.bid){src.hl[r.i]=o;await save(src)}
+    else{src.hl.splice(r.i,1);await save(src);await addQuoteTo(eq.bk,o)}
+  }else{
+    const d=docs.find(z=>z.id===r.id);
+    if(!eq.bk)await save({...clone(d),date:o.date,ch:o.ch,page:o.page,q:o.q,lv:o.lv});
+    else{await addQuoteTo(eq.bk,o);await purge(r.id)}
+  }
+  toast(t('saved2'));eqClose();
+}
+async function eqDelete(){
+  const r=eq.ref;
+  if(r.src==='b'){const b=clone(B().find(z=>z.id===r.bid)),it=b.hl.splice(r.i,1)[0];await save(b);toast(t('deleted'),async()=>{const c=clone(B().find(z=>z.id===b.id));c.hl.splice(r.i,0,it);await save(c)})}
+  else await del(r.id);
+  eqClose();
+}
+function editNote(ref,back){
+  const b=B().find(z=>z.id===ref.bid);if(!b||!b.notes[ref.i])return;const n=b.notes[ref.i];
+  en={ref,back:back||'journal',ch:n.ch==='โน้ต'?'':n.ch,text:n.n};drawEN();$('#ov').classList.add('show');
+}
+function drawEN(){
+  const m=$('#modal');m.dataset.m='en';const b=B().find(z=>z.id===en.ref.bid);
+  m.innerHTML=`<h2 style="margin:0">✎ ${t('editS')}</h2><div class="mu" style="margin-top:4px">${b?esc(b.title):''}</div>
+  <label>${t('chapter')}</label><input value="${esc(en.ch)}" oninput="en.ch=this.value">
+  <label>${t('noteSum')}</label><textarea style="min-height:160px" oninput="en.text=this.value">${esc(en.text)}</textarea>
+  <div class="foot"><button class="btn ghost sm" onclick="enDelete()">🗑 ${t('delIt')}</button><div style="display:flex;gap:8px"><button class="btn ghost" onclick="enClose()">${t('cancel')}</button><button class="btn" onclick="enSave()">${t('save')}</button></div></div>`;
+}
+function enClose(){const r=en.ref;if(en.back==='book'&&B().some(b=>b.id===r.bid))openBook(r.bid);else closeModal()}
+async function enSave(){const x=en.text.trim();if(!x)return;const b=clone(B().find(z=>z.id===en.ref.bid));b.notes[en.ref.i]={ch:en.ch.trim(),n:x};await save(b);toast(t('saved2'));enClose()}
+async function enDelete(){const r=en.ref,b=clone(B().find(z=>z.id===r.bid)),it=b.notes.splice(r.i,1)[0];await save(b);toast(t('deleted'),async()=>{const c=clone(B().find(z=>z.id===b.id));c.notes.splice(r.i,0,it);await save(c)});enClose()}
 /* book modal */
 function openBook(id){
   delArm=false;fin=null;
   cur=id?nb(clone(B().find(b=>b.id===id))):{id:'b'+Date.now(),title:'',author:'',status:'want',format:'hard',price:'',pg:'',tp:'',score:0,review:'',g:Math.floor(Math.random()*GR.length),cover:'',hl:[],notes:[],sessions:[],started:'',remind:'',finished:'',added:Date.now()};
-  tab=id?'ov':'info';q.ch='';nt.ch='';qMode=false;drawModal();$('#ov').classList.add('show');
+  tab=id?'ov':'info';q.ch='';nt.ch='';ovq='';qMode=false;drawModal();$('#ov').classList.add('show');
 }
-function redrawOpen(){const m=$('#modal').dataset.m;if(m==='card')drawCard();else if(m==='quick')drawQuick();else if(m==='book')drawModal();else if(m==='goals')drawGoals();else if(m==='add')drawAdd();else if(m==='sync')drawSync();else if(m==='trash')drawTrash();else drawExport()}
+function redrawOpen(){const m=$('#modal').dataset.m;if(m==='card')drawCard();else if(m==='quick')drawQuick();else if(m==='book')drawModal();else if(m==='goals')drawGoals();else if(m==='add')drawAdd();else if(m==='sync')drawSync();else if(m==='trash')drawTrash();else if(m==='eq')drawEQ();else if(m==='en')drawEN();else drawExport()}
 function closeModal(){$('#ov').classList.remove('show');card=null}
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeModal()});
 const isSaved=()=>docs.some(b=>b.id===cur.id);
@@ -392,6 +475,7 @@ function groups(b){
   Object.values(m).forEach(g=>g.q.sort((a,b)=>(parseFloat(a.page)||0)-(parseFloat(b.page)||0)));
   return Object.values(m).sort((a,b)=>chKey(a.ch)-chKey(b.ch)||a.ch.localeCompare(b.ch));
 }
+const mk=(s,k)=>{let h=esc(s);if(k){try{h=h.replace(new RegExp(esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>'\u0001'+m+'\u0002')}catch(e){}}h=h.replace(/\*([^*]+)\*/g,'<b style="color:var(--a1)">$1</b>');return h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')};
 const rich=s=>esc(s).replace(/\*([^*]+)\*/g,'<b style="color:var(--a1)">$1</b>');
 const lvs=n=>'★'.repeat(n||1);
 const totMin=b=>b.sessions.reduce((a,s)=>a+(+s.m||0),0);
@@ -419,9 +503,17 @@ function viewOv(){
   ${cur.score||cur.review?`<h3>${t('reviewH')}</h3><div class="card" style="margin-top:6px;padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">${cur.score?cur.score+' / 10':''}</b><button class="btn ghost sm" onclick="tab='info';drawModal()">${t('editBtn')}</button></div>${cur.review?`<p style="margin:8px 0 0;white-space:pre-wrap;line-height:1.55">${esc(cur.review)}</p>`:''}</div>`:cur.status==='done'?`<div style="margin-top:12px"><button class="btn ghost sm" onclick="tab='info';drawModal()">⭐ ${t('rateCta')}</button></div>`:''}
   ${top.length?`<h3>${t('topH')}</h3>${top.map(h=>`<div class="hlc">${esc(h.q)}<br><small>${h.ch?esc(h.ch)+' · ':''}${h.page?t('pg')+' '+esc(h.page):''}</small></div>`).join('')}`:''}
   <h3>${t('byCh')}</h3>
-  ${g.length?g.map(x=>`<div class="ch"><b>${esc(x.ch||t('noCh'))}<span>${x.q.length}</span></b>
-    ${x.n.map(n=>`<div class="nt">📝 ${esc(n.n)} <button class="x" onclick="rm('notes',${n.i})">✕</button></div>`).join('')}
-    ${x.q.map(h=>`<div class="q"><div><small>${lvs(h.lv)}${h.page?' · '+t('pg')+' '+esc(h.page):''}${h.date?' · '+esc(h.date):''}</small><br>${esc(h.q)}</div><div style="white-space:nowrap"><button class="x" onclick="mkCard({text:cur.hl[${h.i}].q,page:cur.hl[${h.i}].page,book:cur})">🖼</button><button class="x" onclick="rm('hl',${h.i})">✕</button></div></div>`).join('')}</div>`).join(''):`<div class="mu">${t('noRec')}</div>`}`;
+  ${cur.hl.length+cur.notes.length>4?`<input class="search" style="width:100%;margin-bottom:6px" placeholder="${esc(t('findInBook'))}" value="${esc(ovq)}" oninput="ovFilter(this.value)">`:''}
+  <div id="ovlist">${ovList()}</div>`;
+}
+let ovq='';
+function ovFilter(v){ovq=v;const e=$('#ovlist');if(e)e.innerHTML=ovList()}
+function ovList(){
+  const k=ovq.trim().toLowerCase();
+  const g=groups(cur).map(x=>({...x,q:x.q.filter(h=>!k||(h.q+' '+x.ch).toLowerCase().includes(k)),n:x.n.filter(n=>!k||(n.n+' '+x.ch).toLowerCase().includes(k))})).filter(x=>x.q.length||x.n.length);
+  return g.length?g.map(x=>`<div class="ch"><b>${esc(x.ch||t('noCh'))}<span>${x.q.length}</span></b>
+    ${x.n.map(n=>`<div class="nt"><span onclick="editNote({bid:cur.id,i:${n.i}},'book')" style="cursor:pointer">📝 ${mk(n.n,k)}</span> <button class="x" onclick="editNote({bid:cur.id,i:${n.i}},'book')">✎</button><button class="x" onclick="rm('notes',${n.i})">✕</button></div>`).join('')}
+    ${x.q.map(h=>`<div class="q"><div onclick="editQuote({src:'b',bid:cur.id,i:${h.i}},'book')" style="cursor:pointer"><small>${lvs(h.lv)}${h.page?' · '+t('pg')+' '+esc(h.page):''}${h.date?' · '+esc(h.date):''}</small><br>${mk(h.q,k)}</div><div style="white-space:nowrap"><button class="x" onclick="editQuote({src:'b',bid:cur.id,i:${h.i}},'book')">✎</button><button class="x" onclick="mkCard({text:cur.hl[${h.i}].q,page:cur.hl[${h.i}].page,book:cur})">🖼</button><button class="x" onclick="rm('hl',${h.i})">✕</button></div></div>`).join('')}</div>`).join(''):`<div class="mu">${t(k?'nothing':'noRec')}</div>`;
 }
 function chOpts(){return '<datalist id="cl">'+groups(cur).filter(x=>x.ch).map(x=>`<option value="${esc(x.ch)}">`).join('')+'</datalist>'}
 const lvBtns=(o,fn)=>`<div class="lv">${[3,2,1].map(n=>`<button class="${o.lv===n?'on':''}" onclick="${fn}(${n})">${lvs(n)}</button>`).join('')}</div>`;
@@ -626,10 +718,11 @@ async function doImport(f){
     const s=(x)=>String(x==null?'':x).slice(0,2000),lv=h=>[1,2,3].includes(h.lv)?h.lv:2;let n=0;
     for(const o of arr){
       if(!o||typeof o.title!=='string'||!o.title.trim())continue;
-      await save({id:s(o.id)||'b'+Date.now()+n,title:s(o.title),author:s(o.author),status:['want','reading','done'].includes(o.status)?o.status:'want',format:['hard','soft','both'].includes(o.format)?o.format:'hard',price:s(o.price),pg:s(o.pg),tp:s(o.tp),score:Math.min(10,Math.max(0,+o.score||(+o.rating?+o.rating*2:0))),review:s(o.review).slice(0,600),cover:okCover(o.cover)?o.cover:'',g:Number.isInteger(o.g)?o.g:0,added:+o.added||Date.now(),started:s(o.started),remind:s(o.remind),finished:s(o.finished),
+      const ex=docs.find(d=>d.id===s(o.id))||{},pk=(a,b)=>a!==''?a:(b==null?'':b);
+      await save({id:s(o.id)||'b'+Date.now()+n,title:s(o.title),author:s(o.author),status:['want','reading','done'].includes(o.status)?o.status:'want',format:['hard','soft','both'].includes(o.format)?o.format:'hard',price:pk(s(o.price),ex.price),pg:pk(s(o.pg),ex.pg),tp:pk(s(o.tp),ex.tp),score:Math.min(10,Math.max(0,+o.score||(+o.rating?+o.rating*2:0)||+ex.score||0)),review:pk(s(o.review).slice(0,600),ex.review),cover:okCover(o.cover)?o.cover:(okCover(ex.cover)?ex.cover:''),g:Number.isInteger(o.g)?o.g:(ex.g!=null?ex.g:0),added:+o.added||ex.added||Date.now(),started:pk(s(o.started),ex.started),remind:pk(s(o.remind),ex.remind),finished:pk(s(o.finished),ex.finished),
         hl:(Array.isArray(o.hl)?o.hl:[]).map(h=>({date:s(h.date),ch:s(h.ch),page:s(h.page),q:s(h.q),lv:lv(h)})).filter(h=>h.q),
         notes:(Array.isArray(o.notes)?o.notes:[]).map(h=>({ch:s(h.ch),n:s(h.n)})).filter(h=>h.n),
-        sessions:(Array.isArray(o.sessions)?o.sessions:[]).map(h=>({d:s(h.d),m:+h.m||0,p:+h.p||0}))});n++}
+        sessions:(Array.isArray(o.sessions)&&o.sessions.length?o.sessions:(ex.sessions||[])).map(h=>({d:s(h.d),m:+h.m||0,p:+h.p||0}))});n++}
     for(const h of (Array.isArray(qs)?qs:[])){if(h&&h.q)await save({id:s(h.id)||'q'+Date.now()+n,kind:'q',bk:'',date:s(h.date),ch:s(h.ch),page:s(h.page),q:s(h.q),lv:lv(h)})}
     if(j&&j.settings&&typeof j.settings==='object')await save({id:'settings',kind:'s',gMin:+j.settings.gMin||20,gBooks:+j.settings.gBooks||12});
     exMsg=t('imOk')+': '+n;
@@ -664,6 +757,7 @@ function renderHome(){
     <div style="flex:1;min-width:0"><b>${mins>=goal?t('goalHit'):(goal-mins)+' '+t('minLeft')}</b><div style="margin:2px 0 8px">🔥 ${sk} ${t('streakD')}</div><div class="mu">${dy} / ${gb} ${t('booksYr')} ${yr}</div><div class="pbar" style="margin:4px 0 10px"><i style="width:${Math.min(100,dy/gb*100)}%"></i></div><button class="btn ghost sm" onclick="openGoals()">🎯 ${t('goalsBtn')}</button></div></div>
    <div class="card qod"><div class="mu" style="margin-bottom:6px">${t('qod')}</div>${qq?`<p>${rich(qq.text)}</p><div class="mu">${qq.book?esc(qq.book.title):''}${qq.page?' · '+t('pg')+' '+esc(qq.page):''}</div><div style="margin-top:10px;display:flex;gap:6px"><button class="btn ghost sm" onclick="qOff++;render()">${t('shuffle')}</button><button class="btn ghost sm" onclick="mkCard(QI[${qi}])">${t('mkImg')}</button></div>`:`<div class="mu">${t('noQ')}</div>`}</div>
   </div>
+  ${qs.length?`<h3>${t('latestQ')}</h3>${qs.slice(0,4).map((x,i)=>`<div class="card" style="margin-top:8px;padding:14px 16px;cursor:pointer" onclick="editItem(QI[${i}],'journal')"><div style="font-weight:600;line-height:1.5">${rich(x.text)}</div><div class="mu" style="margin-top:6px">${x.book?esc(x.book.title):''}${x.page?' · '+t('pg')+' '+esc(x.page):''}${x.date?' · '+esc(x.date):''}</div></div>`).join('')}<div style="margin-top:10px"><button class="btn ghost sm" onclick="view='journal';render();scrollTo(0,0)">${t('seeAll')} →</button></div>`:''}
   <h3>${t('achH')} · ${bdg.filter(a=>a[2]).length}/${bdg.length}</h3>
   <div class="badges">${bdg.map(a=>`<div class="badge ${a[2]?'':'off'}"><i>${a[0]}</i>${t(a[1])}</div>`).join('')}</div>`;
 }
